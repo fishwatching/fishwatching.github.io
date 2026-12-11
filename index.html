@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fishwatching</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #111111;
+    }
+
+    header {
+      max-width: 1080px;
+      margin: 0 auto 1.75rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    header p {
+      margin: 0;
+      color: #555555;
+      font-size: 0.95rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .fish-card {
+      background: #ffffff;
+      border: 1px solid #dddddd;
+      padding: 0;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+    }
+
+    .fish-photo-box {
+      width: 100%;
+      height: calc(100% - 2.6rem);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .fish-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fish-label {
+      height: 2.6rem;
+      padding: 0 0.75rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: #ffffff;
+      border-top: 1px solid #eeeeee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Popup lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      border: 1px solid #dddddd;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 1000;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      width: min(90vw, 720px);
+      max-height: 90dvh;
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lightbox-panel img {
+      max-width: 100%;
+      max-height: 75dvh;
+      object-fit: contain;
+      display: block;
+      background: #ffffff;
+    }
+
+    .lightbox-caption {
+      margin-top: 0.75rem;
+      font-weight: 600;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid #cccccc;
+      background: #ffffff;
+      color: #111111;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 1rem 0.75rem;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      .fish-photo-box {
+        height: calc(100% - 2.9rem);
+      }
+
+      .fish-label {
+        height: 2.9rem;
+        font-size: 0.85rem;
+        padding: 0.25rem 0.5rem;
+        white-space: normal;
+        line-height: 1.15;
+      }
+
+      .lightbox-panel {
+        width: 94vw;
+        padding: 0.75rem;
+      }
+
+      .lightbox-close {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fishwatching</h1>
+    <p>See fish below. There may be mistakes in species identification.</p>
+  </header>
+
+  <main id="gallery" class="gallery" aria-label="Fish species"></main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="lightbox-panel">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close popup">&times;</button>
+      <img id="lightbox-img" src="" alt="" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+
+    // =========================================================================
+    // ADD NEW FISH HERE: Set "species" and "image" (a local path like
+    // "./fish/test.jpg").
+    // =========================================================================
+    const FISH_GALLERY = [
+      {
+        species: "Garibaldi",
+        image: "fish/garibaldi_0.jpeg"
+      },
+      {
+        species: "Leopard Shark",
+        image: "fish/leopard_shark_0.jpeg"
+      },
+      {
+        species: "Leopard Sharks, Kelp Bass",
+        image: "fish/leopard_shark_kelp_bass_1.jpeg"
+      },
+      {
+        species: "Leopard Sharks",
+        image: "fish/leopard_shark_1.jpeg"
+      },
+      {
+        species: "Leopard Shark, Kelp Bass",
+        image: "fish/leopard_shark_kelp_bass_0.jpeg"
+      },
+      {
+        species: "Kelp Bass",
+        image: "fish/kelp_bass_0.jpeg"
+      },
+      {
+        species: "Brandt's Cormorant",
+        image: "fish/brandts_cormorant_0.jpeg"
+      },
+    ];
+
+    const galleryEl = document.getElementById("gallery");
+    const lightboxEl = document.getElementById("lightbox");
+    const lightboxImgEl = document.getElementById("lightbox-img");
+    const lightboxCaptionEl = document.getElementById("lightbox-caption");
+    const closeBtnEl = document.getElementById("lightbox-close");
+
+    function openLightbox(fish) {
+      lightboxImgEl.src = fish.image;
+      lightboxImgEl.alt = fish.species;
+      lightboxCaptionEl.textContent = fish.species;
+      lightboxEl.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove("open");
+      lightboxImgEl.src = "";
+    }
+
+    FISH_GALLERY.forEach((fish) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "fish-card";
+
+      const photoBox = document.createElement("div");
+      photoBox.className = "fish-photo-box";
+
+      const img = document.createElement("img");
+      img.src = fish.image;
+      img.alt = fish.species;
+      img.addEventListener("error", () => {
+        img.src = fishDataUrl("#64748b", "#ffffff", "#475569");
+      });
+
+      const label = document.createElement("div");
+      label.className = "fish-label";
+      label.textContent = fish.species;
+
+      photoBox.appendChild(img);
+      card.append(photoBox, label);
+      card.addEventListener("click", () => openLightbox(fish));
+      galleryEl.appendChild(card);
+    });
+
+    closeBtnEl.addEventListener("click", closeLightbox);
+
+    lightboxEl.addEventListener("click", (event) => {
+      if (event.target === lightboxEl) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && lightboxEl.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
